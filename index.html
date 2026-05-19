@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu Gestor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            padding: 15px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, #00ff88, #ffd700);
+            border-radius: 10px;
+        }
+        .header h1 { color: #000; font-size: 1.5rem; }
+        .menu {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .menu button {
+            flex: 1;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .menu button.ativo {
+            background: #00ff88;
+            color: #000;
+        }
+        .pagina {
+            display: none;
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .pagina.mostrar {
+            display: block;
+        }
+        .grupo {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #ffd700;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 5px;
+        }
+        button {
+            cursor: pointer;
+        }
+        .btn-salvar {
+            width: 100%;
+            padding: 12px;
+            background: #00ff88;
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .card {
+            background: #0a0a0a;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #00ff88;
+        }
+        .card.vencido { border-left-color: #ff3333; }
+        .card-nome { font-size: 1.1rem; font-weight: bold; color: #00ff88; }
+        .card-info { font-size: 0.8rem; color: #aaa; margin: 5px 0; }
+        .card-preco { color: #ffd700; font-weight: bold; }
+        .botoes {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .botoes button {
+            flex: 1;
+            padding: 8px;
+            background: transparent;
+            border: 1px solid;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .fin-card {
+            background: #0a0a0a;
+            padding: 15px;
+            margin-bottom: 10px;
+            text-align: center;
+            border-radius: 8px;
+        }
+        .fin-valor { font-size: 1.8rem; font-weight: bold; margin-top: 5px; }
+        .vazio { text-align: center; color: #666; padding: 40px; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #00ff88;
+            color: #000;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            z-index: 999;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.95);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: #1a1a1a;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+        }
+        .link-wpp {
+            display: inline-block;
+            background: #25D366;
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+        small { color: #666; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h1>⚡ MEU GESTOR</h1>
+</div>
+
+<div class="menu">
+    <button id="btnNovo" class="ativo">➕ NOVO</button>
+    <button id="btnLista">👥 CLIENTES</button>
+    <button id="btnCaixa">💰 CAIXA</button>
+</div>
+
+<!-- Página Cadastro -->
+<div id="pagCadastro" class="pagina mostrar">
+    <input type="hidden" id="editarId">
+    <div class="grupo"><label>NOME</label><input type="text" id="nome" placeholder="Nome do cliente"></div>
+    <div class="grupo"><label>WHATSAPP</label><input type="text" id="whatsapp" placeholder="11999999999"><small>Apenas números</small></div>
+    <div class="grupo"><label>VENCIMENTO</label><input type="date" id="vencimento"></div>
+    <div class="grupo"><label>APP</label><input type="text" id="app" placeholder="XCIPTV"></div>
+    <div class="grupo"><label>SERVIDOR</label><input type="text" id="servidor" placeholder="Servidor"></div>
+    <div class="grupo"><label>ACESSO</label><input type="text" id="acesso" placeholder="MAC ou usuário"></div>
+    <div class="grupo"><label>CUSTO (R$)</label><input type="number" id="custo" step="0.01" placeholder="0,00"></div>
+    <div class="grupo"><label>VENDA (R$)</label><input type="number" id="venda" step="0.01" placeholder="0,00"></div>
+    <button class="btn-salvar" id="salvarBtn">💾 SALVAR</button>
+</div>
+
+<!-- Página Lista -->
+<div id="pagLista" class="pagina">
+    <div id="listaClientes"></div>
+</div>
+
+<!-- Página Caixa -->
+<div id="pagCaixa" class="pagina">
+    <div class="fin-card"><div class="fin-label">📈 FATURAMENTO</div><div class="fin-valor" style="color:#3b82f6;">R$ <span id="totalVenda">0.00</span></div></div>
+    <div class="fin-card"><div class="fin-label">📉 CUSTOS</div><div class="fin-valor" style="color:#ff3333;">R$ <span id="totalCusto">0.00</span></div></div>
+    <div class="fin-card"><div class="fin-label">💎 LUCRO</div><div class="fin-valor" style="color:#00ff88;">R$ <span id="totalLucro">0.00</span></div></div>
+    <button class="btn-salvar" id="recarregarBtn" style="background:#ffd700;">🔄 RECARREGAR</button>
+</div>
+
+<script>
+// ============================================
+// CÓDIGO SIMPLES - FUNCIONA EM QUALQUER LUGAR
+// ============================================
+
+let clientes = [];
+
+// Carregar dados
+function carregar() {
+    let dados = localStorage.getItem('meu_gestor');
+    if(dados) {
+        clientes = JSON.parse(dados);
+    } else {
+        let hoje = new Date().toISOString().split('T')[0];
+        clientes = [{
+            id: 1,
+            nome: "João Silva",
+            whatsapp: "11999999999",
+            vencimento: hoje,
+            app: "XCIPTV",
+            servidor: "Servidor 01",
+            acesso: "00:1A:2B:3C:4D",
+            custo: 15,
+            venda: 35
+        }];
+        salvar();
+    }
+    atualizarFinanceiro();
+    mostrarLista();
+}
+
+function salvar() {
+    localStorage.setItem('meu_gestor', JSON.stringify(clientes));
+}
+
+function notificar(msg, erro = false) {
+    let toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = msg;
+    toast.style.background = erro ? '#ff3333' : '#00ff88';
+    toast.style.color = erro ? '#fff' : '#000';
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 2500);
+}
+
+function formatarData(data) {
+    if(!data) return '';
+    let p = data.split('-');
+    return `${p[2]}/${p[1]}/${p[0]}`;
+}
+
+// Abrir WhatsApp
+function abrirWPP(numero, mensagem) {
+    if(!numero) {
+        notificar('Sem WhatsApp', true);
+        return;
+    }
+    let num = numero.replace(/\D/g, '');
+    if(num.length === 10) num = '55' + num;
+    if(num.length === 11 && !num.startsWith('55')) num = '55' + num;
+    
+    let link = `https://wa.me/${num}?text=${encodeURIComponent(mensagem)}`;
+    let janela = window.open(link, '_blank');
+    
+    setTimeout(() => {
+        if(!janela || janela.closed) {
+            let modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-box">
+                    <h3>📱 WhatsApp</h3>
+                    <a href="${link}" target="_blank" class="link-wpp">📲 ABRIR</a>
+                    <input type="text" value="${link}" style="width:100%; margin:10px 0; padding:8px;" readonly>
+                    <button onclick="navigator.clipboard.writeText('${link}'); this.parentElement.parentElement.parentElement.remove(); alert('Link copiado!')">📋 COPIAR</button>
+                    <button onclick="this.parentElement.parentElement.parentElement.remove()">FECHAR</button>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+    }, 500);
+}
+
+// Mensagem de cobrança
+function msgCobranca(c) {
+    return `🔔 *LEMBRETE* 🔔
+
+Olá *${c.nome}*! 👋
+
+Sua assinatura do *${c.app || 'sistema'}* vence em *${formatarData(c.vencimento)}*
+
+💰 *Valor:* R$ ${c.venda.toFixed(2)}
+
+📌 *PIX:* 81993000463 - Jhonattan
+
+✅ Envie o comprovante para ativarmos.
+
+Obrigado! 🙏`;
+}
+
+// Mensagem de renovação
+function msgRenovacao(c, novaData) {
+    return `✅ *RENOVAÇÃO CONFIRMADA* ✅
+
+Olá *${c.nome}*!
+
+Sua assinatura foi renovada com sucesso! 🚀
+
+📅 *Nova data:* ${formatarData(novaData)}
+
+Agradecemos pela confiança! 🙏`;
+}
+
+// Salvar cliente
+function salvarCliente() {
+    let id = document.getElementById('editarId').value;
+    let nome = document.getElementById('nome').value.trim();
+    
+    if(!nome) { notificar('Digite o nome', true); return; }
+    if(!document.getElementById('vencimento').value) { notificar('Selecione a data', true); return; }
+    
+    let cliente = {
+        id: id ? parseInt(id) : Date.now(),
+        nome: nome,
+        whatsapp: document.getElementById('whatsapp').value.replace(/\D/g, ''),
+        vencimento: document.getElementById('vencimento').value,
+        app: document.getElementById('app').value,
+        servidor: document.getElementById('servidor').value,
+        acesso: document.getElementById('acesso').value,
+        custo: parseFloat(document.getElementById('custo').value) || 0,
+        venda: parseFloat(document.getElementById('venda').value) || 0
+    };
+    
+    if(id) {
+        let idx = clientes.findIndex(c => c.id == id);
+        if(idx !== -1) clientes[idx] = cliente;
+        notificar('Atualizado!');
+    } else {
+        clientes.push(cliente);
+        notificar('Cadastrado!');
+    }
+    
+    salvar();
+    limparForm();
+    atualizarFinanceiro();
+    mostrarLista();
+    mostrarPagina('lista');
+}
+
+function limparForm() {
+    document.getElementById('editarId').value = '';
+    document.getElementById('nome').value = '';
+    document.getElementById('whatsapp').value = '';
+    document.getElementById('vencimento').value = '';
+    document.getElementById('app').value = '';
+    document.getElementById('servidor').value = '';
+    document.getElementById('acesso').value = '';
+    document.getElementById('custo').value = '';
+    document.getElementById('venda').value = '';
+}
+
+function mostrarLista() {
+    let container = document.getElementById('listaClientes');
+    if(!container) return;
+    
+    if(clientes.length === 0) {
+        container.innerHTML = '<div class="vazio">📭 Nenhum cliente</div>';
+        return;
+    }
+    
+    let ordenados = [...clientes].sort((a,b) => new Date(a.vencimento) - new Date(b.vencimento));
+    let hoje = new Date();
+    hoje.setHours(0,0,0,0);
+    
+    container.innerHTML = '';
+    
+    for(let c of ordenados) {
+        let dataVenc = new Date(c.vencimento);
+        let diff = Math.ceil((dataVenc - hoje) / (1000*60*60*24));
+        let status = '';
+        let classe = '';
+        
+        if(diff < 0) { status = `⚠️ VENCIDO (${formatarData(c.vencimento)})`; classe = 'vencido'; }
+        else if(diff === 0) { status = '🔥 VENCE HOJE!'; classe = 'vencido'; }
+        else if(diff <= 3) { status = `⏰ Vence em ${diff} dias`; }
+        else { status = `✅ Vence em ${diff} dias`; }
+        
+        container.innerHTML += `
+            <div class="card ${classe}">
+                <div class="card-nome">${c.nome}</div>
+                <div class="card-info">📅 ${status}</div>
+                <div class="card-info">📺 ${c.app || 'N/A'} | 🖥️ ${c.servidor || 'N/A'}</div>
+                <div class="card-info">🔑 ${c.acesso || 'N/A'}</div>
+                <div class="card-preco">💰 R$ ${c.venda.toFixed(2)}</div>
+                <div class="botoes">
+                    <button onclick="cobrar(${c.id})" style="border-color:#25D366; color:#25D366;">💬 COBRAR</button>
+                    <button onclick="renovar(${c.id})" style="border-color:#3b82f6; color:#3b82f6;">🔄 +1 MÊS</button>
+                    <button onclick="editar(${c.id})" style="border-color:#ffd700; color:#ffd700;">✏️</button>
+                    <button onclick="deletar(${c.id})" style="border-color:#ff3333; color:#ff3333;">🗑️</button>
+                </div>
+            </div>
+        `;
+    }
+}
+
+// Funções principais
+function cobrar(id) {
+    let c = clientes.find(c => c.id === id);
+    if(c && c.whatsapp) abrirWPP(c.whatsapp, msgCobranca(c));
+    else notificar('Sem WhatsApp', true);
+}
+
+function renovar(id) {
+    let c = clientes.find(c => c.id === id);
+    if(!c) return;
+    
+    let novaData = new Date(c.vencimento);
+    novaData.setMonth(novaData.getMonth() + 1);
+    let novaDataStr = novaData.toISOString().split('T')[0];
+    
+    if(confirm(`Renovar ${c.nome} até ${formatarData(novaDataStr)}?`)) {
+        c.vencimento = novaDataStr;
+        salvar();
+        mostrarLista();
+        atualizarFinanceiro();
+        notificar(`✅ ${c.nome} renovado!`);
+        
+        if(c.whatsapp && confirm('Enviar confirmação por WhatsApp?')) {
+            abrirWPP(c.whatsapp, msgRenovacao(c, novaDataStr));
+        }
+    }
+}
+
+function editar(id) {
+    let c = clientes.find(c => c.id === id);
+    if(!c) return;
+    
+    document.getElementById('editarId').value = c.id;
+    document.getElementById('nome').value = c.nome;
+    document.getElementById('whatsapp').value = c.whatsapp;
+    document.getElementById('vencimento').value = c.vencimento;
+    document.getElementById('app').value = c.app || '';
+    document.getElementById('servidor').value = c.servidor || '';
+    document.getElementById('acesso').value = c.acesso || '';
+    document.getElementById('custo').value = c.custo;
+    document.getElementById('venda').value = c.venda;
+    
+    mostrarPagina('cadastro');
+    notificar('Editando...');
+}
+
+function deletar(id) {
+    let c = clientes.find(c => c.id === id);
+    if(confirm(`Excluir ${c.nome}?`)) {
+        clientes = clientes.filter(c => c.id !== id);
+        salvar();
+        mostrarLista();
+        atualizarFinanceiro();
+        notificar('Removido!');
+    }
+}
+
+function atualizarFinanceiro() {
+    let totalVenda = 0, totalCusto = 0;
+    for(let c of clientes) {
+        totalVenda += c.venda;
+        totalCusto += c.custo;
+    }
+    document.getElementById('totalVenda').innerText = totalVenda.toFixed(2);
+    document.getElementById('totalCusto').innerText = totalCusto.toFixed(2);
+    document.getElementById('totalLucro').innerText = (totalVenda - totalCusto).toFixed(2);
+}
+
+function mostrarPagina(pagina) {
+    document.getElementById('pagCadastro').classList.remove('mostrar');
+    document.getElementById('pagLista').classList.remove('mostrar');
+    document.getElementById('pagCaixa').classList.remove('mostrar');
+    
+    if(pagina === 'cadastro') document.getElementById('pagCadastro').classList.add('mostrar');
+    if(pagina === 'lista') document.getElementById('pagLista').classList.add('mostrar');
+    if(pagina === 'caixa') document.getElementById('pagCaixa').classList.add('mostrar');
+    
+    if(pagina === 'lista') mostrarLista();
+    if(pagina === 'caixa') atualizarFinanceiro();
+}
+
+// Eventos
+document.getElementById('salvarBtn').onclick = salvarCliente;
+document.getElementById('recarregarBtn').onclick = () => location.reload();
+document.getElementById('btnNovo').onclick = () => mostrarPagina('cadastro');
+document.getElementById('btnLista').onclick = () => mostrarPagina('lista');
+document.getElementById('btnCaixa').onclick = () => mostrarPagina('caixa');
+
+// Iniciar
+carregar();
+
+// Exportar funções para os onclick dos botões dinâmicos
+window.cobrar = cobrar;
+window.renovar = renovar;
+window.editar = editar;
+window.deletar = deletar;
+</script>
+</body>
+</html>
